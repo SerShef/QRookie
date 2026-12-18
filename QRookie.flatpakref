@@ -1,0 +1,7 @@
+[Flatpak Ref]
+Name=QRookie
+Branch=master
+Url=https://sershef.github.io/QRookie
+Title=QRookie (fixed)
+RuntimeRepo=https://flathub.org/repo/flathub.flatpakrepo
+IsRuntime=false
