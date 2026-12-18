@@ -1,0 +1,10 @@
+[core]
+repo_version=1
+mode=archive-z2
+indexed-deltas=true
+
+[flatpak]
+title=QRookie (fixed)
+description=Self-hosted Flatpak repo for the fixed QRookie fork.
+homepage=https://github.com/SerShef/QRookie
+default-branch=master
