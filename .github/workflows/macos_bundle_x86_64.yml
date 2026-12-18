@@ -1,25 +1,35 @@
 name: Create MacOS Bundle(x86_64)
 
 on:
-  # release:
-  #   types: [published]
-  push:
-    branches:
-      - branch_inexistente
-    
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
 
     steps:
     - uses: actions/checkout@v4
-      with: 
+      with:
         lfs: true
 
     - name: Install Homebrew
       run: |
-        arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-        
+        if ! command -v brew >/dev/null 2>&1; then
+          /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        fi
+
+    - name: Install official Qt
+      run: |
+        python3 -m venv "$HOME/aqt-venv"
+        "$HOME/aqt-venv/bin/pip" install --upgrade aqtinstall
+        "$HOME/aqt-venv/bin/aqt" install-qt mac desktop 6.12.1 clang_64 -m qtshadertools -O "$HOME/Qt"
+        echo "QT_DIR=$HOME/Qt/6.12.1/macos" >> "$GITHUB_ENV"
+
     - name: Build
       run: |
         cd macOs/
@@ -28,7 +38,7 @@ jobs:
     - name: Upload binaries to release
       uses: svenstaro/upload-release-action@v2
       with:
-        repo_token: ${{ secrets.TOKEN }}
-        file: macOs/QRookie_${{ github.event.release.tag_name }}_x86_64.dmg
-        asset_name: QRookie_${{ github.event.release.tag_name }}_x86_64.dmg
-        tag: ${{ github.ref }}
+        repo_token: ${{ secrets.GITHUB_TOKEN }}
+        file: macOs/QRookie_0.4.2_x86_64.dmg
+        asset_name: QRookie_0.4.2_x86_64.dmg
+        tag: v0.4.2-fix6

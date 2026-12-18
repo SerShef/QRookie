@@ -18,10 +18,9 @@
             buildToolsVersions = [ buildToolsVersion ];
           };
           zipAlignPath = "${androidComposition.androidsdk}/libexec/android-sdk/build-tools/${buildToolsVersion}";
-        in
-        {
-          packages.default = pkgs.stdenv.mkDerivation {
-            pname = "QRookie";
+
+          qrookie = pkgs.stdenv.mkDerivation {
+            pname = "qrookie";
             version = "0.4.2";
 
             src = ./.;
@@ -55,13 +54,20 @@
             cmakeFlags = [ "-DCMAKE_BUILD_TYPE=Release" ];
 
             meta = with pkgs.lib; {
-              homepage = "https://github.com/glaumar/QRookie";
+              homepage = "https://github.com/SerShef/QRookie";
               description = ''
-                Download and install Quest games from ROOKIE Public Mirror.
+                Download and install Quest games from ROOKIE Public Mirror (fixed fork with mirrors included).
               '';
-              licencse = licenses.gpl3;
+              license = licenses.gpl3Plus;
+              mainProgram = "qrookie";
               platforms = platforms.all;
             };
+          };
+        in
+        {
+          packages = {
+            default = qrookie;
+            qrookie = qrookie;
           };
 
           devShells.default = pkgs.mkShell rec {

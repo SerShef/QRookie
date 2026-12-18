@@ -1,0 +1,53 @@
+version: 2.1
+
+jobs:
+  build-macos-arm64:
+    macos:
+      xcode: 16.4.0
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies
+          command: |
+            cd macOs
+            ./installDependencies.sh
+      - run:
+          name: Build
+          command: |
+            cd macOs
+            ./buildMacOs.sh
+      - run:
+          name: Package
+          command: |
+            cd macOs
+            ./packLibraries.sh
+            cd build_arm64
+            if [ ! -d "qrookie.app/Contents/MacOS" ]; then
+              echo "Build failed: qrookie.app/Contents/MacOS was not created"
+              exit 1
+            fi
+            hdiutil create -volname QRookie -srcfolder qrookie.app -ov -format UDBZ QRookie_0.4.2_arm64.dmg
+      - store_artifacts:
+          path: macOs/build_arm64/QRookie_0.4.2_arm64.dmg
+      - run:
+          name: Upload to GitHub release
+          command: |
+            if [ -z "$GH_TOKEN" ]; then
+              echo "GH_TOKEN is not set; skipping release upload"
+              exit 0
+            fi
+            release_id="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+              https://api.github.com/repos/SerShef/QRookie/releases/tags/v0.4.2-fix6 \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+            curl -fsSL -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary @"macOs/build_arm64/QRookie_0.4.2_arm64.dmg" \
+              "https://uploads.github.com/repos/SerShef/QRookie/releases/${release_id}/assets?name=QRookie_0.4.2_arm64.dmg"
+
+workflows:
+  version: 2
+  macos-arm64:
+    jobs:
+      - build-macos-arm64

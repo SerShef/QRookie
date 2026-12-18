@@ -14,6 +14,11 @@ fi
 
 cd "${BUILD_DIR}"
 
+if [ ! -d "qrookie.app/Contents/MacOS" ]; then
+    echo "Build failed: qrookie.app/Contents/MacOS was not created"
+    exit 1
+fi
+
 printf "\e[1;32mAssign all the libraries inside the app bundle\e[0m\n"
 find "$APP_PATH" -type f -name "*.dylib" -exec \
     codesign --deep --force --verify --verbose --timestamp --options runtime --sign "$DEVELOPER_ID" {} \;
