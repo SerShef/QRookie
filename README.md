@@ -1,44 +1,15 @@
-# temp custom mirror change
-create file vrp-public.json in this location
-```
-~/.config/qrookie/vrp-public.json 
-```
-add this json in file with correct values 
-```
-{
-  "baseUri":"",
-  "password":""
-}
-```
+# QRookie
 
-after build and install normally 
-### Install Dependencies
-```shell
-sudo pacman -S gcc cmake qt6-base qt6-declarative qcoro-qt6 kirigami extra-cmake-modules qqc2-breeze-style xdg-utils p7zip android-tools 
-```
-Some packages need to be downloaded from AUR
-```shell
-paru -S android-sdk-build-tools android-apktool
-```
+Download and install Quest games from ROOKIE Public Mirror (like [VRP Rookie Sideloader](https://github.com/VRPirates/rookie) but for Linux and macOS).
 
-### Build
-```shell
-# build
-cmake -B build -S . -DCMAKE_BUILD_TYPE='Release' -DCMAKE_INSTALL_PREFIX='/usr'
-cmake --build build --target QRookie
+This is the maintained fixed fork. It swaps broken mirrors that broke game listing with working ones. AUR, self-hosted Flatpak, Nix, and MacOS DMGs are still available.
 
-# run
-./build/QRookie
+## Fork fixes
 
-# install (not recommended)
-cmake --install build
-```
-
-
-
-
-# ![](./icons/64x64/io.github.glaumar.QRookie.png) QRookie 
-Download and install Quest games from ROOKIE Public Mirror (like [VRP Rookie Sideloader](https://github.com/VRPirates/rookie) but for Linux and MacOS).
+- Creates `~/.config/qrookie/vrp-public.json` with blank `baseUri`/`password`; blank config falls back to the current public mirror.
+- Bin executable is now `qrookie` - follows conventional naming standard.
+- Sends `X-API-Key` header and `rclone/v1.76.0` User-Agent, to circumvent 403 errors. `apiKey` in `vrp-public.json` overrides the default key.
+- Uses more current `GameList.txt` metadata file (Older `VRP-GameList.txt` still supported).
 
 # Screenshots
 
@@ -59,303 +30,283 @@ Download and install Quest games from ROOKIE Public Mirror (like [VRP Rookie Sid
 - [Screenshots](#screenshots)
 - [Download](#download)
   - [Arch Linux](#arch-linux)
-    - [Install from AUR](#install-from-aur)
   - [NixOS](#nixos)
-    - [Install directly](#install-directly)
-    - [Use with flake.nix (recommended)](#use-with-flakenix-recommended)
   - [SteamOS And Other Linux](#steamos-and-other-linux)
-    - [Flathub](#flathub)
-    - [Flatpak Bundle](#flatpak-bundle)
-  - [MacOS](#macos)
-    - [MacOS Bundle](#macos-bundle)
-    - [Install using nix](#install-using-nix)
-    - [nix-darwin](#nix-darwin)
+  - [macOS](#macos)
+- [Mirror Configuration](#mirror-configuration)
 - [FAQ](#faq)
-  - [1. Game installation failed?](#1-game-installation-failed)
-  - [2. Are all the games provided by QRookie? Are these games infected with viruses?](#2-are-all-the-games-provided-by-qrookie-are-these-games-infected-with-viruses)
 - [Develop](#develop)
-  - [Archlinux](#archlinux)
-    - [Install Dependencies](#install-dependencies)
-    - [Build](#build)
-  - [Flatpak](#flatpak)
-    - [Install Runtime](#install-runtime)
-    - [Build](#build-1)
-      - [Build Only](#build-only)
-      - [Build and Install](#build-and-install)
-      - [Export Flatpak Bundle](#export-flatpak-bundle)
-  - [NixOS](#nixos-1)
-    - [Enable Flakes](#enable-flakes)
-    - [Build](#build-2)
-    - [Run Without Cloning The Repository](#run-without-cloning-the-repository)
-  - [MacOS](#macos-1)
-    - [Install HomeBrew](#install-homebrew)
-    - [Build](#build-3)
-  - [MacOS (Nix)](#macos-nix)
-    - [Install Nix](#install-nix)
-    - [Build](#build-4)
-    - [Run Without Cloning The Repository](#run-without-cloning-the-repository-1)
 
 ---
 
 # Download
 
-## Arch Linux 
+## Arch Linux
 
-![AUR Version](https://img.shields.io/aur/version/qrookie-vrp) ![AUR Last Modified](https://img.shields.io/aur/last-modified/qrookie-vrp)
+AUR package: `qrookie-fix`
 
-
-### Install from AUR
 ```shell
-paru -S qrookie-vrp
+paru -S qrookie-fix
+```
+
+The PKGBUILD is also available in [`SerShef/qrookie-fix`](https://github.com/SerShef/qrookie-fix). To build it locally:
+
+```shell
+git clone https://github.com/SerShef/qrookie-fix.git
+cd qrookie-fix
+makepkg -si
 ```
 
 ## NixOS
+
 ### Install directly
+
 ```shell
-nix profile install github:glaumar/nur#qrookie
+nix profile install github:SerShef/QRookie
 ```
-### Use with flake.nix (recommended)
-Modify your flake.nix like：
+
+### Use with flake.nix
 
 ```nix
-# flake.nix
 {
-  inputs.glaumar_repo = {
-    url = "github:glaumar/nur";
+  inputs.qrookie_repo = {
+    url = "github:SerShef/QRookie";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # ...
-
-  outputs = {nixpkgs, ...} @ inputs: {
+  outputs = { nixpkgs, ... } @ inputs: {
     nixosConfigurations.HOSTNAME = nixpkgs.lib.nixosSystem {
       modules = [
         ({
           nixpkgs.overlays = [
             (final: prev: {
-              glaumar_repo = inputs.glaumar_repo.packages."${prev.system}";
+              qrookie_repo = inputs.qrookie_repo.packages."${prev.system}";
             })
           ];
         })
-
-        # ...
       ];
     };
-  }
+  };
 }
 ```
-Then you can use `pkgs.glaumar_repo.qrookie` in your other configuration modules.
+
+Then use `pkgs.qrookie_repo.qrookie` in your configuration.
 
 ## SteamOS And Other Linux
-Now there is only a flatpak package, which can run on almost all linux distributions, including SteamOS (Steam Deck).
+
+### Self-hosted Flatpak repo
+
+The fixed fork is available from a self-hosted Flatpak repository:
+
+```shell
+flatpak remote-add --user --if-not-exists --no-gpg-verify qrookie https://sershef.github.io/QRookie
+flatpak install --user qrookie io.github.glaumar.QRookie
+```
+
+A `.flatpakref` is also available at `https://sershef.github.io/QRookie/QRookie.flatpakref`.
 
 ### Flathub
-![Flathub Version](https://img.shields.io/flathub/v/io.github.glaumar.QRookie) ![Flathub Downloads](https://img.shields.io/flathub/downloads/io.github.glaumar.QRookie)
+
+The upstream Flathub package is still published as `io.github.glaumar.QRookie`:
 
 <a href='https://flathub.org/apps/io.github.glaumar.QRookie'>
     <img width='240' alt='Download on Flathub' src='https://flathub.org/api/badge?locale=en'/>
 </a>
 
 ### Flatpak Bundle
-![GitHub Release](https://img.shields.io/github/v/release/glaumar/QRookie) ![GitHub Release Date](https://img.shields.io/github/release-date/Glaumar/QRookie) ![GitHub Downloads (specific asset, all releases)](https://img.shields.io/github/downloads/Glaumar/QRookie/QRookie.flatpak)  
 
+Download `QRookie.flatpak` from the [releases](https://github.com/SerShef/QRookie/releases):
 
-See [releases](https://github.com/glaumar/QRookie/releases).
+```shell
+flatpak install QRookie.flatpak
+```
 
-## MacOS
+## macOS
 
-### MacOS Bundle
-![GitHub Downloads (specific asset, all releases)](https://img.shields.io/github/downloads/Glaumar/QRookie/QRookie_MacOs_arm64.dmg) ![GitHub Downloads (specific asset, all releases)](https://img.shields.io/github/downloads/Glaumar/QRookie/QRookie_MacOs_x86_64.dmg)  
+### macOS Bundle
 
-See [releases](https://github.com/glaumar/QRookie/releases).
+Download `QRookie_0.4.2_arm64.dmg` or `QRookie_0.4.2_x86_64.dmg` from the [releases](https://github.com/SerShef/QRookie/releases).
 
-> [!WARNING]
-> *The MacOS Bundle is automatically built using a github action and is not signed or notarized*
+> The macOS bundle is built by GitHub Actions and is not signed or notarized.
 
-> [!WARNING]
-> *The MacOS Bundle does not include **java runtime**. If you want to use the `rename pkg` function, you need to install the java runtime additionally:*
+> The macOS bundle does not include a Java runtime. If you need the `rename pkg` function, install Java separately:
 > ```shell
 > brew install java
-> 
 > sudo ln -sfn /usr/local/opt/openjdk/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk.jdk
 > ```
->
 
-### Install using nix  
+### Install using Nix
 
-> [!WARNING]
-> *If you don’t know nix at all, we don’t recommend using this method to install QRookie.*
-
-> [!WARNING]
-> *More than 3GB of data may be downloaded during the first installation*
-
-1. **Install nix:** We recommend using the [graphical installer](https://determinate.systems/posts/graphical-nix-installer/) for installation. （From [here](https://nixcademy.com/2024/01/15/nix-on-macos/) you can find more ways to install nix on MacOS）
-
-2. **Install QRookie using flake:** 
 ```shell
 export NIXPKGS_ALLOW_UNSUPPORTED_SYSTEM=1
 
-nix profile install --impure github:glaumar/nur#qrookie \
---extra-experimental-features nix-command \
---extra-experimental-features flakes
+nix profile install --impure github:SerShef/QRookie \
+  --extra-experimental-features nix-command \
+  --extra-experimental-features flakes
 
-ln -s ~/.nix-profile/Applications/QRookie.app /Applications
+ln -s ~/.nix-profile/Applications/qrookie.app /Applications
 ```
 
-### nix-darwin
-Refer to [NixOS configuration](#use-with-flakenix-recommended)
+# Mirror Configuration
+
+On first run, QRookie creates `~/.config/qrookie/vrp-public.json` with blank `baseUri` and `password` fields:
+
+```json
+{
+  "baseUri": "",
+  "password": ""
+}
+```
+
+Leaving them blank uses the built-in current public mirror and API key. To use a custom mirror, edit the file:
+
+```json
+{
+  "baseUri": "https://example.com/",
+  "password": "base64-encoded-password",
+  "apiKey": "optional-mirror-api-key"
+}
+```
 
 # FAQ
 
 ## 1. Game installation failed?
-QRookie currently does not support `install.txt`. Some games may fail to install or may not run after installation. You can find the downloaded games in:
-- `~/.local/share/QRookie/` (ArchLinux、 NixOS)
-- `~/.var/app/io.github.glaumar.QRookie/data/QRookie/` （Flatpak）
-- `~/Library/Application Support/QRookie` (MacOS)  
 
-and manually install them ([Howto: Sideload Manually](https://vrpirates.wiki/en/Howto/Manual-Sideloading)).
+QRookie does not support `install.txt`. Some games may fail to install or may not run after installation. Downloaded games are stored in:
+
+- `~/.local/share/QRookie/` (Arch Linux, NixOS)
+- `~/.var/app/io.github.glaumar.QRookie/data/QRookie/` (Flatpak)
 
 ## 2. Are all the games provided by QRookie? Are these games infected with viruses?
 
-No, QRookie does not provide any games. It is just a downloader that downloads games from public servers. QRookie does not know what it is downloading, and it does not check whether the downloaded content is a legitimate game or a virus. **To ensure the safety of your VR device, please do not use QRookie** .
+QRookie is a downloader for the ROOKIE public mirror. It does not scan or modify game files. Use the same caution you would for any third-party game source.
 
 # Develop
-## Archlinux
+
+## Arch Linux
+
 ### Install Dependencies
+
 ```shell
-sudo pacman -S gcc cmake qt6-base qt6-declarative qcoro-qt6 kirigami extra-cmake-modules qqc2-breeze-style xdg-utils p7zip android-tools 
+sudo pacman -S gcc cmake qt6-base qt6-declarative qcoro kirigami extra-cmake-modules qqc2-breeze-style xdg-utils 7zip android-tools
 ```
-Some packages need to be downloaded from AUR
+
+Some packages need to be downloaded from AUR:
+
 ```shell
 paru -S android-sdk-build-tools android-apktool
 ```
 
 ### Build
+
 ```shell
-# build
-cmake -B build -S . -DCMAKE_BUILD_TYPE='Release' -DCMAKE_INSTALL_PREFIX='/usr'
-cmake --build build --target QRookie
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX='/usr'
+cmake --build build --target qrookie
 
-# run
-./build/QRookie
-
-# install (not recommended)
-cmake --install build
+./build/qrookie
 ```
 
 ## Flatpak
+
 ### Install Runtime
+
 ```shell
 flatpak install \
-    runtime/org.kde.Platform/x86_64/6.9\
-    runtime/org.kde.Sdk/x86_64/6.9\
-    runtime/org.freedesktop.Sdk.Extension.openjdk21/x86_64/25.08
+  runtime/org.kde.Platform/x86_64/6.9 \
+  runtime/org.kde.Sdk/x86_64/6.9 \
+  runtime/org.freedesktop.Sdk.Extension.openjdk21/x86_64/25.08
 ```
 
-### Build
-#### Build Only
+### Build Only
+
 ```shell
-flatpak-builder build_flatpak  io.github.glaumar.QRookie.yml --force-clean
+flatpak-builder build_flatpak io.github.glaumar.QRookie.yml --force-clean
 ```
 
-#### Build and Install
+### Build and Install
+
 ```shell
-flatpak-builder build_flatpak  io.github.glaumar.QRookie.yml --force-clean --install --user
+flatpak-builder build_flatpak io.github.glaumar.QRookie.yml --force-clean --install --user
 ```
 
-#### Export Flatpak Bundle
+### Export Flatpak Bundle
+
 ```shell
 flatpak build-export export build_flatpak && flatpak build-bundle export QRookie.flatpak io.github.glaumar.QRookie --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
 ```
 
 ## NixOS
-### Enable Flakes 
-Add 
+
+### Enable Flakes
+
+Add to `/etc/nixos/configuration.nix`:
+
 ```nix
 nix.settings.experimental-features = [ "nix-command" "flakes" ];
 ```
-to your `/etc/nixos/configuration.nix` , then run 
-```
+
+Then run:
+
+```shell
 sudo nixos-rebuild switch
-``` 
-for more details, please refer to [here](https://nixos-and-flakes.thiscute.world/nixos-with-flakes/nixos-with-flakes-enabled)
+```
 
 ### Build
+
 ```shell
 nix build
-
-# run
 ./result/bin/qrookie
 ```
-or
-```shell
-# Create an shell that includes development tools and all dependencies
-nix develop
 
-# Then use CMake to build
+Or enter a development shell:
+
+```shell
+nix develop
 cmake -B build -S .
 cmake --build build --target qrookie
-
-# run
 ./build/qrookie
 ```
 
 ### Run Without Cloning The Repository
+
 ```shell
-nix run github:glaumar/QRookie
+nix run github:SerShef/QRookie
 ```
 
-## MacOS
-### Install HomeBrew
+## macOS
+
+### Build with Homebrew
+
 ```shell
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+cd macOs
+./buildMacOs.sh --open
 ```
 
-### Build
-```shell
-cd ./macOs/
+### Build with Nix
 
-# install dependencies, build and run
-./buildMacOs.sh  --open
-```
-
-## MacOS (Nix)
-### Install Nix
-We recommend using the [graphical installer](https://determinate.systems/posts/graphical-nix-installer/) for installation.  
-
-For more details, see [here](https://nixcademy.com/2024/01/15/nix-on-macos/)
-
-### Build
-Some dependencies in Nix are not supported on Darwin, but they can actually run if you force them to compile.  
 ```shell
 export NIXPKGS_ALLOW_UNSUPPORTED_SYSTEM=1
-```
-```shell
 nix build --impure
-
-# run
 ./result/bin/qrookie
 ```
-or
-```shell
-# Create an shell that includes development tools and all dependencies
-nix develop --impure
 
-# Then use CMake to build
+Or enter a development shell:
+
+```shell
+nix develop --impure
 cmake -B build -S .
 cmake --build build --target qrookie
-
-# run
 ./build/qrookie
 ```
 
 ### Run Without Cloning The Repository
+
 ```shell
 export NIXPKGS_ALLOW_UNSUPPORTED_SYSTEM=1
-
-nix run --impure github:glaumar/QRookie
+nix run --impure github:SerShef/QRookie
 ```
-    
-    
+
 ---
-![](https://badges.pufler.dev/visits/glaumar/QRookie)
+
+![visits](https://badges.pufler.dev/visits/SerShef/QRookie)

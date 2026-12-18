@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 project(QRookie
     VERSION 0.4.2
     DESCRIPTION "Download and install Quest games from ROOKIE Public Mirror (like VRP Rookie Sideloader but for linux)"
-    HOMEPAGE_URL https://github.com/glaumar/QRookie
+    HOMEPAGE_URL https://github.com/SerShef/QRookie
     LANGUAGES CXX)
 
 set(APPLICATION_NAME "QRookie")
@@ -14,7 +14,7 @@ set(APPLICATION_ID "io.github.glaumar.QRookie")
 set(DESKTOP_FILE_NAME ${APPLICATION_ID}.desktop)
 set(APPLICATION_ICON_BASE_NAME ${APPLICATION_ID})
 set(METAINFO_FILE_NAME ${APPLICATION_ID}.metainfo.xml)
-set(APP_BINARY_NAME "QRookie")
+set(APP_BINARY_NAME "qrookie")
 
 set(CMAKE_AUTOMOC ON)
 
@@ -101,25 +101,25 @@ if(APPLE)
                 INSTALL_RPATH "@loader_path/../Frameworks"
             )
             add_custom_command(TARGET ${APP_BINARY_NAME} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E make_directory "${BUILD_DIR}/QRookie.app/Contents/Resources"
-                COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/icons/icon.icns" "${BUILD_DIR}/QRookie.app/Contents/Resources/icon.icns"
-                COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/key/qrookie.keystore" "${BUILD_DIR}/QRookie.app/Contents/Resources/qrookie.keystore"
+                COMMAND ${CMAKE_COMMAND} -E make_directory "${BUILD_DIR}/${APP_BINARY_NAME}.app/Contents/Resources"
+                COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/icons/icon.icns" "${BUILD_DIR}/${APP_BINARY_NAME}.app/Contents/Resources/icon.icns"
+                COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/key/qrookie.keystore" "${BUILD_DIR}/${APP_BINARY_NAME}.app/Contents/Resources/qrookie.keystore"
                 COMMAND ${CMAKE_COMMAND} -E copy_directory
                     "${INSTALL_DIR}/kirigami/lib/qml"
-                    "${BUILD_DIR}/QRookie.app/Contents/Resources/kirigami"
+                    "${BUILD_DIR}/${APP_BINARY_NAME}.app/Contents/Resources/kirigami"
                 COMMAND ${CMAKE_COMMAND} -E copy_directory
                     "${INSTALL_DIR}/breeze-icons/share/icons/breeze"
-                    "${BUILD_DIR}/QRookie.app/Contents/Resources/icons/breeze"
+                    "${BUILD_DIR}/${APP_BINARY_NAME}.app/Contents/Resources/icons/breeze"
             )
         else()
             message(WARNING "Directory ${INSTALL_DIR} does not exist.")
         endif()
     else()
         # for nix darwin
-        install(TARGETS ${APP_BINARY_NAME} DESTINATION Applications/QRookie.app/Contents/MacOS)
-        install(FILES macOs/Info.plist DESTINATION Applications/QRookie.app/Contents)
-        install(FILES key/qrookie.keystore DESTINATION  Applications/QRookie.app/Contents/Resources)
-        install(FILES icons/icon.icns DESTINATION Applications/QRookie.app/Contents/Resources) 
+        install(TARGETS ${APP_BINARY_NAME} DESTINATION Applications/${APP_BINARY_NAME}.app/Contents/MacOS)
+        install(FILES macOs/Info.plist DESTINATION Applications/${APP_BINARY_NAME}.app/Contents)
+        install(FILES key/qrookie.keystore DESTINATION Applications/${APP_BINARY_NAME}.app/Contents/Resources)
+        install(FILES icons/icon.icns DESTINATION Applications/${APP_BINARY_NAME}.app/Contents/Resources)
     endif()
 else()
     # for linux

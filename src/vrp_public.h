@@ -37,13 +37,18 @@ public:
     {
         return password_;
     }
+    QString apiKey() const
+    {
+        return api_key_;
+    }
 
 private:
     QCoro::Task<QPair<bool, QByteArray>> downloadJson(const QString url);
-    QPair<QString, QString> parseJson(const QByteArray &json);
+    QPair<QString, QString> parseJson(const QByteArray &json, QString *api_key = nullptr);
 
     QString base_url_;
     QString password_;
+    QString api_key_;
     QNetworkAccessManager manager_;
 };
 

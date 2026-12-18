@@ -33,6 +33,7 @@ HttpDownloader::HttpDownloader(QObject *parent)
     , manager_(nullptr)
     , download_directory_("./")
     , base_url_("")
+    , api_key_("")
 {
 }
 
@@ -65,7 +66,10 @@ QCoro::Task<bool> HttpDownloader::download(const QString file_path)
 
     QUrl url = base_url_ + file_path;
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, "rclone/v1.65.2");
+    request.setHeader(QNetworkRequest::UserAgentHeader, "rclone/v1.76.0");
+    if (!api_key_.isEmpty()) {
+        request.setRawHeader("X-API-Key", api_key_.toUtf8());
+    }
     if (downloaded_bytes_ > 0) {
         request.setRawHeader("Range", QString("bytes=%1-").arg(downloaded_bytes_).toUtf8());
     }
@@ -114,7 +118,10 @@ QCoro::Task<bool> HttpDownloader::downloadDir(const QString dir_path)
 {
     QUrl url = base_url_ + dir_path + "/";
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, "rclone/v1.65.2");
+    request.setHeader(QNetworkRequest::UserAgentHeader, "rclone/v1.76.0");
+    if (!api_key_.isEmpty()) {
+        request.setRawHeader("X-API-Key", api_key_.toUtf8());
+    }
     auto *reply = co_await manager_.get(request);
     auto html = co_await qCoro(reply).readAll();
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 export ARCH=$(arch)
 export OS_TARGET="13"
-export APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" Info.plist)
+export APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" Info.plist | sed 's/^v//')
 
 if [[ "$ARCH" == "arm64" ]]; then
     export ARCH_NAME="arm64"
@@ -38,7 +38,7 @@ export ACCOUNT_PROFILE="qrookienotorytool"
 export APP_BUNDLE="io.github.glaumar.QRookie"
 export DEVELOPER_ID="Developer ID Application: ${DEVELOPER_NAME} (${TEAM_ID})"
 export APP_NAME="QRookie"
-export APP_PATH="${APP_NAME}.app"
+export APP_PATH="qrookie.app"
 
 # xcrun notarytool store-credentials "$ACCOUNT_PROFILE" \
 #     --team-id "$TEAM_ID" \

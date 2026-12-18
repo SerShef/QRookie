@@ -9,7 +9,7 @@
     <key>CFBundleVersion</key>
     <string>v0.4.2</string>
     <key>CFBundleExecutable</key>
-    <string>QRookie</string>
+    <string>qrookie</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleIconFile</key>

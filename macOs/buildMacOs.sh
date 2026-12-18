@@ -4,7 +4,7 @@ source ./projectConfig.sh
 PROJECT_DIR="$(pwd)/.."
 BUILD_DIR="$(pwd)/build_${ARCH_NAME}"
 INSTALL_DIR="$(pwd)/dependencies/install_${ARCH_NAME}"
-APP_RESOURCES_DIR="$BUILD_DIR/QRookie.app/Contents/Resources"
+APP_RESOURCES_DIR="$BUILD_DIR/qrookie.app/Contents/Resources"
 
 # Build dependencies
 ./installDependencies.sh
@@ -12,7 +12,7 @@ APP_RESOURCES_DIR="$BUILD_DIR/QRookie.app/Contents/Resources"
 # Build the project
 mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR"
-rm -rf QRookie.app
+rm -rf qrookie.app
 cmake ../../  -DCMAKE_OSX_ARCHITECTURES=$ARCH_NAME -DCMAKE_OSX_DEPLOYMENT_TARGET=$OS_TARGET -DMACOS_BUNDLE=true
 make
 
@@ -60,5 +60,5 @@ cp -r "$APP_PATH" "${APP_NAME}_local.app"
 
 # If --open is passed, run the app binary
 if [[ "$1" == "--open" ]]; then
-    ./QRookie.app/Contents/MacOS/QRookie
+    ./qrookie.app/Contents/MacOS/qrookie
 fi

@@ -14,10 +14,10 @@ check_disk_space() {
 }
 
 remove_qrookie() {
-    rm -rf /Applications/QRookie.app
-    if ! command -v nix &> /dev/null
+    rm -rf /Applications/qrookie.app
+    if command -v nix &> /dev/null
     then
-        nix profile remove QRookie
+        nix profile remove qrookie
     fi
 }
 
@@ -41,22 +41,22 @@ then
     exit 1
 fi
 
-# Remove any existing QRookie.app in /Applications
-echo "Removing existing QRookie.app from /Applications..."
+# Remove any existing qrookie.app in /Applications
+echo "Removing existing qrookie.app from /Applications..."
 remove_qrookie
 
-# Install QRookie.app using Nix
-echo "Installing QRookie.app..."
+# Install qrookie.app using Nix
+echo "Installing qrookie.app..."
 
 export NIXPKGS_ALLOW_UNSUPPORTED_SYSTEM=1
-nix profile install --impure github:glaumar:nur#qrookie \
+nix profile install --impure github:SerShef/QRookie \
 --extra-experimental-features nix-command \
 --extra-experimental-features flakes
 
 # Create symbolic link
 echo "Creating symbolic link..."
-ln -s ~/.nix-profile/Applications/QRookie.app /Applications/QRookie.app
+ln -s ~/.nix-profile/Applications/qrookie.app /Applications/qrookie.app
 
 echo "Installation completed!"
 
-open /Applications/QRookie.app
+open /Applications/qrookie.app

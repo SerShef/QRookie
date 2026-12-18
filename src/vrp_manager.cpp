@@ -120,6 +120,7 @@ QCoro::Task<bool> VrpManager::updateMetadata()
         co_return false;
     } else {
         http_downloader_.setBaseUrl(vrp_public_.baseUrl());
+        http_downloader_.setApiKey(vrp_public_.apiKey());
     }
 
     if (!co_await downloadMetadata()) {
@@ -167,14 +168,16 @@ QCoro::Task<bool> VrpManager::downloadMetadata()
 
 bool VrpManager::parseMetadata()
 {
-    QFile file(data_path_ + "/VRP-GameList.txt");
-    if (!file.exists()) {
-        qWarning() << "VRP-GameList.txt not found";
+    const QStringList list_files =
+        QDir(data_path_).entryList(QStringList{"GameList.txt", "VRP-GameList.txt", "*GameList.txt", "*amelist.txt"}, QDir::Files, QDir::Name);
+    if (list_files.isEmpty()) {
+        qWarning() << "Game list file not found in" << data_path_;
         return false;
     }
 
+    QFile file(data_path_ + "/" + list_files.first());
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qWarning() << "VRP-GameList.txt open failed";
+        qWarning() << "Game list file open failed:" << file.fileName();
         return false;
     }
 

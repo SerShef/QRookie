@@ -1,12 +1,13 @@
 name: Create MacOS Bundle(x86_64)
 
 on:
-  # release:
-  #   types: [published]
-  push:
-    branches:
-      - branch_inexistente
-    
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -28,7 +29,7 @@ jobs:
     - name: Upload binaries to release
       uses: svenstaro/upload-release-action@v2
       with:
-        repo_token: ${{ secrets.TOKEN }}
-        file: macOs/QRookie_${{ github.event.release.tag_name }}_x86_64.dmg
-        asset_name: QRookie_${{ github.event.release.tag_name }}_x86_64.dmg
+        repo_token: ${{ secrets.GITHUB_TOKEN }}
+        file: macOs/QRookie_0.4.2_x86_64.dmg
+        asset_name: QRookie_0.4.2_x86_64.dmg
         tag: ${{ github.ref }}

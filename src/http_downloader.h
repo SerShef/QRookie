@@ -36,6 +36,10 @@ public:
     {
         base_url_ = url;
     }
+    void setApiKey(const QString &key)
+    {
+        api_key_ = key;
+    }
     QString downloadDirectory() const
     {
         return download_directory_;
@@ -66,6 +70,7 @@ private:
     QNetworkAccessManager manager_;
     QString download_directory_;
     QString base_url_;
+    QString api_key_;
     QStack<QString> abort_files_;
     QStack<QString> abort_dirs_;
 };
