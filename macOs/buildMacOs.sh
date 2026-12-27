@@ -1,4 +1,5 @@
 # Description: This script is used to build the project on MacOS
+set -e
 source ./projectConfig.sh
 
 PROJECT_DIR="$(pwd)/.."
