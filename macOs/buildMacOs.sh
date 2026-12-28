@@ -17,6 +17,11 @@ rm -rf qrookie.app
 cmake ../../  -DCMAKE_OSX_ARCHITECTURES=$ARCH_NAME -DCMAKE_OSX_DEPLOYMENT_TARGET=$OS_TARGET -DMACOS_BUNDLE=true
 make
 
+if [ ! -d "qrookie.app/Contents/MacOS" ]; then
+    echo "Build failed: qrookie.app/Contents/MacOS was not created"
+    exit 1
+fi
+
 copy_binary() {
     local BINARY_NAME=$1
     local DEST_DIR=$2
