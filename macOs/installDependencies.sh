@@ -52,7 +52,7 @@ brew install android-platform-tools apktool
 
 # Install cmake dependencies
 install_dependency "https://github.com/danvratil/qcoro.git" v0.13.0
-install_dependency "https://invent.kde.org/frameworks/kirigami.git" v6.33.0
-install_dependency "https://github.com/KDE/breeze-icons.git" v6.33.0
+install_dependency "https://invent.kde.org/frameworks/kirigami.git" v6.32.0
+install_dependency "https://github.com/KDE/breeze-icons.git" v6.32.0
 
 echo "Todas as dependências foram instaladas com sucesso."
