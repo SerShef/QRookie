@@ -49,7 +49,7 @@ brew install cmake make extra-cmake-modules ninja pkg-config
 brew install qt@6 vulkan-headers vulkan-loader molten-vk glib
 brew install node python@3.12 p7zip
 brew install android-platform-tools apktool
-python3 -m pip install --user lxml
+python3.12 -m pip install --user lxml
 
 # Install cmake dependencies
 install_dependency "https://github.com/danvratil/qcoro.git" v0.13.0
