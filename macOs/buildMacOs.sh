@@ -40,12 +40,14 @@ set_android_tools
 echo -e "\033[34mUsing these binary paths:\033[0m"
 commands=("cmake" "make" "brew" "7za" "adb" "macdeployqt" "codesign" "qmake" "apktool" "zipalign" "apksigner")
 for cmd in "${commands[@]}"; do
-    path=$(which $cmd)
-    if [ -L "$path" ]; then
+    path=$(which $cmd 2>/dev/null || true)
+    if [ -n "$path" ] && [ -L "$path" ]; then
         real_path=$(readlink "$path")
         echo -e "\033[33m$cmd:\033[0m $path -> $real_path"
-    else
+    elif [ -n "$path" ]; then
         echo -e "\033[33m$cmd:\033[0m $path"
+    else
+        echo -e "\033[33m$cmd:\033[0m not found"
     fi
 done
 
@@ -54,7 +56,9 @@ copy_binary "adb" "$APP_RESOURCES_DIR"
 copy_binary ${HOMEBREW_CELLAR}/p7zip/*/lib/p7zip/7za "$APP_RESOURCES_DIR"
 # Need Android SDK configured
 copy_binary "apksigner" "$APP_RESOURCES_DIR"
-cp -r "$BUILD_TOOLS_BIN/lib" "$APP_RESOURCES_DIR"
+if [ -n "$BUILD_TOOLS_BIN" ] && [ -d "$BUILD_TOOLS_BIN/lib" ]; then
+    cp -r "$BUILD_TOOLS_BIN/lib" "$APP_RESOURCES_DIR"
+fi
 copy_binary "zipalign" "$APP_RESOURCES_DIR"
 
 # Need user brew install
