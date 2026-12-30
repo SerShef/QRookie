@@ -18,7 +18,7 @@
 #pragma once
 #ifndef QROOKIE_GAME_INFO
 #define QROOKIE_GAME_INFO
-class QString;
+#include <QString>
 
 struct GameInfo {
     bool operator==(const GameInfo &other) const
