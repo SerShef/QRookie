@@ -24,10 +24,15 @@ set_android_tools() {
         echo "Using Android SDK at $ANDROID_SDK_DIR"
     fi
     local BUILD_TOOLS_DIR="$ANDROID_SDK_DIR/build-tools"
-    local BUILD_TOOLS_VERSION=$(ls "$BUILD_TOOLS_DIR" | sort -r | head -n 1)
-    export BUILD_TOOLS_BIN="$BUILD_TOOLS_DIR/$BUILD_TOOLS_VERSION"
-    echo -e "\033[34mUsing Android Build Tools at $BUILD_TOOLS_BIN\033[0m"
-    export PATH="$PATH:$BUILD_TOOLS_BIN"
+    local BUILD_TOOLS_VERSION
+    BUILD_TOOLS_VERSION=$(ls "$BUILD_TOOLS_DIR" 2>/dev/null | sort -r | head -n 1 || true)
+    if [ -n "$BUILD_TOOLS_VERSION" ]; then
+        export BUILD_TOOLS_BIN="$BUILD_TOOLS_DIR/$BUILD_TOOLS_VERSION"
+        echo -e "\033[34mUsing Android Build Tools at $BUILD_TOOLS_BIN\033[0m"
+        export PATH="$PATH:$BUILD_TOOLS_BIN"
+    else
+        echo -e "\033[33mAndroid Build Tools not found; continuing without them.\033[0m"
+    fi
 }
 
 # APPLE_ID Env Var
