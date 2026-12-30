@@ -32,9 +32,6 @@ install_dependency() {
         cd "$REPO_DIR"
         git checkout "$VERSION"
 
-        # Qt 6.12 no longer exposes the QmlPrivate target; QCoro QML does not need it.
-        sed -i '' '/QmlPrivate/d' CMakeLists.txt qcoro/qml/CMakeLists.txt
-
         mkdir -p "${BUILD_DIR}/${REPO_NAME}"
         cd "${BUILD_DIR}/${REPO_NAME}"
         cmake "$REPO_DIR" -DCMAKE_INSTALL_PREFIX="${INSTALL_DIR}/${REPO_NAME}" -DCMAKE_OSX_ARCHITECTURES=$ARCH_NAME -DCMAKE_OSX_DEPLOYMENT_TARGET=$OS_TARGET

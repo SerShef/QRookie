@@ -42,6 +42,9 @@ endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick Network Xml QuickControls2)
 find_package(Qt6 REQUIRED COMPONENTS Qml QmlWorkerScript)
+if(APPLE)
+    find_package(Qt6 REQUIRED COMPONENTS QmlPrivate)
+endif()
 find_package(QCoro6 REQUIRED COMPONENTS Core Qml Network)
 find_package(KF6Kirigami)
 
