@@ -45,6 +45,7 @@ install_dependency() {
 
 # Install Homebrew dependencies
 echo "Instalando ferramentas via Homebrew..."
+brew update
 brew install cmake make extra-cmake-modules ninja pkg-config
 brew install qt@6 vulkan-headers vulkan-loader molten-vk glib
 brew install node python@3.12 p7zip
