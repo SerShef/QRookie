@@ -2,7 +2,7 @@
 
 Download and install Quest games from ROOKIE Public Mirror (like [VRP Rookie Sideloader](https://github.com/VRPirates/rookie) but for Linux and macOS).
 
-This is the maintained fixed fork. It swaps broken mirrors that broke game listing with working ones. AUR, self-hosted Flatpak, Nix, and MacOS DMGs are still available.
+This is the maintained fixed fork. It swaps broken mirrors that broke game listing with working ones. AUR, self-hosted Flatpak, Nix, and a macOS Apple Silicon DMG are available.
 
 ## Fork fixes
 
@@ -125,9 +125,12 @@ flatpak install QRookie.flatpak
 
 ### macOS Bundle
 
-Download `QRookie_0.4.2_arm64.dmg` or `QRookie_0.4.2_x86_64.dmg` from the [releases](https://github.com/SerShef/QRookie/releases).
+Download `QRookie_0.4.2_arm64.dmg` (Apple Silicon) from the [releases](https://github.com/SerShef/QRookie/releases).
 
-> The macOS bundle is built by GitHub Actions and is not signed or notarized.
+> The macOS bundle is built by CircleCI and is ad-hoc signed (not notarized). On first launch, right-click the app and choose **Open**, or remove the quarantine attribute:
+> ```shell
+> xattr -dr com.apple.quarantine QRookie.app
+> ```
 
 > The macOS bundle does not include a Java runtime. If you need the `rename pkg` function, install Java separately:
 > ```shell
