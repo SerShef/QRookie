@@ -48,7 +48,13 @@ echo "Instalando ferramentas via Homebrew..."
 brew install cmake make extra-cmake-modules ninja pkg-config
 brew install qt@6 vulkan-headers vulkan-loader molten-vk glib
 brew install node python@3.12 p7zip
-brew install android-platform-tools apktool
+brew install apktool
+
+# The android-platform-tools cask can ship a stale SHA; fetch platform-tools directly.
+if [ ! -x "$HOME/platform-tools/adb" ]; then
+    curl -fL -o /tmp/platform-tools-darwin.zip https://dl.google.com/android/repository/platform-tools-latest-darwin.zip
+    unzip -q -o /tmp/platform-tools-darwin.zip -d "$HOME"
+fi
 python3.12 -m pip install --user --break-system-packages lxml
 
 # Install cmake dependencies

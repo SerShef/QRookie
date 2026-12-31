@@ -9,6 +9,7 @@ if [[ "$ARCH" == "arm64" ]]; then
     echo "Apple Silicon (arm64) detected."
     echo "Using Homebrew for Apple Silicon (arm64) at /opt/homebrew/bin"
     export Qt6_DIR="/opt/homebrew/opt/qt/lib/cmake/Qt6"
+    export PATH="$PATH:$HOME/platform-tools"
 else
     export ARCH_NAME="x86_64"
     eval "$(/usr/local/bin/brew shellenv)"
