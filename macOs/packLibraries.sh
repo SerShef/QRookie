@@ -16,7 +16,9 @@ mkdir -p "${DEST_DIR}"
 for FOLDER in "${FOLDERS[@]}"; do
     SRC_PATH="${SRC_DIR}${FOLDER}"
     if [ -d "${SRC_PATH}" ]; then
-        cp -R "${SRC_PATH}" "${DEST_DIR}"
+        # Homebrew's Qt6 QML files are symlinks into the Cellar; dereference them
+        # so the bundle contains real files instead of links that break on install.
+        cp -RL "${SRC_PATH}" "${DEST_DIR}"
         echo "Copied ${SRC_PATH} to ${DEST_DIR}"
     else
         echo "Directory ${SRC_PATH} does not exist"
