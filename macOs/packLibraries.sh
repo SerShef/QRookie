@@ -24,4 +24,10 @@ for FOLDER in "${FOLDERS[@]}"; do
 done
 
 echo "Packaging the app bundle with macdeployqt..."
-macdeployqt "$APP_PATH" -codesign="$DEVELOPER_ID" -hardened-runtime -timestamp -sign-for-notarization="$DEVELOPER_ID"
+MACDEPLOY_ARGS=()
+if [ -n "$DEVELOPER_NAME" ] && [ -n "$DEVELOPER_ID" ]; then
+    MACDEPLOY_ARGS+=(-codesign="$DEVELOPER_ID" -hardened-runtime -timestamp -sign-for-notarization="$DEVELOPER_ID")
+else
+    echo "No signing identity configured; packaging without codesign."
+fi
+macdeployqt "$APP_PATH" "${MACDEPLOY_ARGS[@]}"

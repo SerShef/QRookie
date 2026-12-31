@@ -22,13 +22,14 @@ jobs:
           command: |
             cd macOs
             ./packLibraries.sh
+            cd build_arm64
             if [ ! -d "qrookie.app/Contents/MacOS" ]; then
               echo "Build failed: qrookie.app/Contents/MacOS was not created"
               exit 1
             fi
             hdiutil create -volname QRookie -srcfolder qrookie.app -ov -format UDBZ QRookie_0.4.2_arm64.dmg
       - store_artifacts:
-          path: macOs/QRookie_0.4.2_arm64.dmg
+          path: macOs/build_arm64/QRookie_0.4.2_arm64.dmg
       - run:
           name: Upload to GitHub release
           command: |
@@ -42,7 +43,7 @@ jobs:
             curl -fsSL -X POST \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Content-Type: application/octet-stream" \
-              --data-binary @"macOs/QRookie_0.4.2_arm64.dmg" \
+              --data-binary @"macOs/build_arm64/QRookie_0.4.2_arm64.dmg" \
               "https://uploads.github.com/repos/SerShef/QRookie/releases/${release_id}/assets?name=QRookie_0.4.2_arm64.dmg"
 
 workflows:
