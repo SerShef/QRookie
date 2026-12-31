@@ -31,3 +31,8 @@ else
     echo "No signing identity configured; packaging without codesign."
 fi
 macdeployqt "$APP_PATH" "${MACDEPLOY_ARGS[@]}"
+
+if [ -z "$DEVELOPER_NAME" ]; then
+    echo "Applying ad-hoc signature to the app bundle..."
+    codesign --force --deep --sign - "$APP_PATH"
+fi
