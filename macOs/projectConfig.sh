@@ -1,6 +1,6 @@
 #!/bin/bash
 export ARCH=$(arch)
-export OS_TARGET="13"
+export OS_TARGET="14.4"
 export APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" Info.plist | sed 's/^v//')
 
 if [[ "$ARCH" == "arm64" ]]; then
