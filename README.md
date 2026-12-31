@@ -125,7 +125,7 @@ flatpak install QRookie.flatpak
 
 ### macOS Bundle
 
-Download `QRookie_0.4.2_arm64.dmg` (Apple Silicon) from the [releases](https://github.com/SerShef/QRookie/releases).
+Download `QRookie_0.4.2_arm64.dmg` (Apple Silicon) from the [releases](https://github.com/SerShef/QRookie/releases). Requires macOS 15.0 or later.
 
 > The macOS bundle is built by CircleCI and is ad-hoc signed (not notarized). On first launch, right-click the app and choose **Open**, or remove the quarantine attribute:
 > ```shell
